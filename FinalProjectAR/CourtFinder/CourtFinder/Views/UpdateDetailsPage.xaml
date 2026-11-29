@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             xmlns:models="clr-namespace:Models"
+             x:Class="Views.UpdateDetailsPage"
+             x:DataType="vm:UpdateDetailsViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView Padding="20">
+        <Border StrokeShape="RoundRectangle 12"
+                StrokeThickness="1"
+                Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}"
+                MaximumWidthRequest="500"
+                Padding="25"
+                Margin="0,10">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.1" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="15">
+
+                <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding Description}" FontSize="13" TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="שם משתמש" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Placeholder="שם משתמש..." HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="כתובת אימייל" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Placeholder="example@email.com" Keyboard="Email" HeightRequest="45" />
+                </VerticalStackLayout>
+                <Button Text="שמור פרטים"
+                        Command="{Binding SaveDetailsCommand}"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="48" />
+                <Label Text="שינוי סיסמה" FontSize="16" FontAttributes="Bold" />
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="סיסמה נוכחית" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Placeholder="הזן סיסמה נוכחית..." IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="סיסמה חדשה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Placeholder="הזן סיסמה חדשה..." IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="אימות סיסמה חדשה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Placeholder="הזן שוב..." IsPassword="True" HeightRequest="45" />
+                </VerticalStackLayout>
+                <Button Text="עדכן סיסמה"
+                        Command="{Binding ChangePasswordCommand}"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="48" />
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentPage>

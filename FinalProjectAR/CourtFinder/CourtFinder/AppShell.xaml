@@ -1,14 +1,50 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="CourtFinder.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:CourtFinder"
-    Title="CourtFinder">
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell x:Class="CourtFinder.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:Views"
+       Title="CourtFinder"
+       FlyoutBehavior="Flyout"
+       FlowDirection="RightToLeft">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <!-- מסך הפתיחה: בלי תפריט צד -->
+    <FlyoutItem Title="ברוכים הבאים" Icon="dotnet_bot.png">
+        <ShellContent Title="ברוכים הבאים"
+                      ContentTemplate="{DataTemplate local:WelcomePage}"
+                      Route="WelcomePage"
+                      Shell.FlyoutBehavior="Disabled" />
+    </FlyoutItem>
+
+    <!-- פריטי התפריט -->
+    <FlyoutItem Title="חיפוש מגרש" Route="SearchPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:SearchPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="תוצאות חיפוש" Route="ResultsPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:ResultsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="המועדפים שלי" Route="FavoritesPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:FavoritesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="עדכון פרטים" Route="UpdateDetailsPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:UpdateDetailsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="ניהול" Route="AdminPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:AdminPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="אודות" Route="AboutPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:AboutPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="צור קשר" Route="ContactPage" Icon="dotnet_bot.png">
+        <ShellContent ContentTemplate="{DataTemplate local:ContactPage}" />
+    </FlyoutItem>
+
+    <!-- התנתקות: מחזירה למסך הפתיחה -->
+    <MenuItem Text="התנתק מהחשבון" Clicked="OnLogoutMenuItemClicked" />
 
 </Shell>
