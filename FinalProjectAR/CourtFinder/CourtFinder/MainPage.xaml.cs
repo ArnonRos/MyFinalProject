@@ -1,4 +1,4 @@
-﻿namespace MyMauiApp
+﻿namespace CourtFinder
 {
     public partial class MainPage : ContentPage
     {

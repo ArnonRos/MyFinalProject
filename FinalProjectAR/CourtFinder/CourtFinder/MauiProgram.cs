@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace MyMauiApp
+namespace CourtFinder
 {
     public static class MauiProgram
     {

@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace MyMauiApp
+namespace CourtFinder
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

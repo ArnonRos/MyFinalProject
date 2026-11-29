@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace MyMauiApp
+namespace CourtFinder
 {
     [Application]
     public class MainApplication : MauiApplication

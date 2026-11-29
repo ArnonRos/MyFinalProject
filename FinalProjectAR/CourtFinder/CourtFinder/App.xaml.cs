@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace MyMauiApp
+namespace CourtFinder
 {
     public partial class App : Application
     {
