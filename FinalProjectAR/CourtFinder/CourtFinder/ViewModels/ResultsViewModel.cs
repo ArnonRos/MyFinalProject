@@ -5,14 +5,14 @@ namespace ViewModels
 {
     public class ResultsViewModel : BaseViewModel
     {
-        public List<Court> Courts { get; } = SampleData.GetCourts();
+        public List<CourtPriceDisplay> Courts { get; } = SampleData.GetCourtPriceDisplays();
 
         public string CheapestText
         {
             get
             {
                 var cheapest = Courts.MinBy(c => c.Price);
-                return cheapest == null ? "" : $"הכי משתלם: {cheapest.Name} ({cheapest.PriceText})";
+                return cheapest == null ? "" : $"הכי משתלם: {cheapest.Name} ({cheapest.PriceText}, {cheapest.Source})";
             }
         }
 
