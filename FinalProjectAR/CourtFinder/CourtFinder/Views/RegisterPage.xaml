@@ -43,6 +43,10 @@
                 </VerticalStackLayout>
                 <Label Text="✓ הסיסמאות תואמות" TextColor="Green" FontSize="12" FontAttributes="Bold"
                        HorizontalOptions="Center" IsVisible="{Binding IsPasswordMatch}" />
+                <Label Text="{Binding ErrorMessage}" TextColor="Red" FontSize="13"
+                       HorizontalTextAlignment="Center" IsVisible="{Binding HasError}" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}" HeightRequest="30" />
                 <Button Text="הרשם וצור חשבון"
                         Command="{Binding RegisterCommand}"
                         FontAttributes="Bold"

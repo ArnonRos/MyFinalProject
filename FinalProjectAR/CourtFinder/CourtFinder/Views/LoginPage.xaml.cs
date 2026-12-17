@@ -4,13 +4,7 @@ namespace Views
 {
     public partial class LoginPage : ContentPage
     {
-        /// <summary>
-        /// בנאי ברירת מחדל שמאפשר ל-DataTemplate ב-AppShell ליצור את הדף
-        /// </summary>
-        public LoginPage() : this(new LoginViewModel())
-        {
-        }
-
+        // ה-ViewModel מוזרק אוטומטית דרך Dependency Injection
         public LoginPage(LoginViewModel viewModel)
         {
             InitializeComponent();

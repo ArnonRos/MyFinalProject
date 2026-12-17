@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using Services;
+using ViewModels;
+using Views;
 
 namespace CourtFinder
 {
@@ -14,6 +17,15 @@ namespace CourtFinder
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            // רישום שירות מסד הנתונים כ-Singleton (מופע יחיד לכל חיי האפליקציה)
+            builder.Services.AddSingleton<IDatabaseService, SQLiteDatabaseService>();
+
+            // רישום ה-ViewModels והדפים שמשתמשים בשירות
+            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<RegisterPage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

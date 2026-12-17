@@ -33,6 +33,10 @@
                     <Label Text="סיסמה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
                     <Entry Text="{Binding Password, Mode=TwoWay}" Placeholder="הזן סיסמה..." IsPassword="True" HeightRequest="45" />
                 </VerticalStackLayout>
+                <Label Text="{Binding ErrorMessage}" TextColor="Red" FontSize="13"
+                       HorizontalTextAlignment="Center" IsVisible="{Binding HasError}" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}" HeightRequest="30" />
                 <Button Text="התחבר"
                         Command="{Binding LoginCommand}"
                         FontAttributes="Bold"

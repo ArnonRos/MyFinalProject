@@ -1,12 +1,16 @@
 using System.Windows.Input;
 using Models;
+using Services;
 
 namespace ViewModels
 {
     public class LoginViewModel : BaseViewModel
     {
+        private readonly IDatabaseService _databaseService;
+
         private string _username = string.Empty;
         private string _password = string.Empty;
+        private string _errorMessage = string.Empty;
 
         public string Username
         {
@@ -36,11 +40,31 @@ namespace ViewModels
             }
         }
 
+        // הודעת שגיאה שמוצגת במסך
+        public string ErrorMessage
+        {
+            get => _errorMessage;
+            set
+            {
+                if (_errorMessage != value)
+                {
+                    _errorMessage = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(HasError));
+                }
+            }
+        }
+
+        public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
         public ICommand LoginCommand { get; }
         public ICommand NavigateToRegisterCommand { get; }
 
-        public LoginViewModel()
+        // קבלת השירות דרך הבנאי (Dependency Injection)
+        public LoginViewModel(IDatabaseService databaseService)
         {
+            _databaseService = databaseService;
+
             Title = "התחברות";
             Description = "מסך התחברות למשתמש קיים. המשתמש מזין שם משתמש וסיסמה ונכנס לאפליקציה.";
 
@@ -55,11 +79,37 @@ namespace ViewModels
 
         private async Task OnLoginAsync()
         {
-            // בשלב הסטטי אין בדיקה מול מסד נתונים, רק מעבר למסך הראשי
-            AppSession.CurrentUser = new User { Username = Username.Trim() };
+            if (IsLoading) return;
 
-            await ShowAlertAsync("ברוך הבא", $"שלום {Username.Trim()}!", "אישור");
-            await Shell.Current.GoToAsync("//SearchPage");
+            IsLoading = true;
+            ErrorMessage = string.Empty;
+
+            try
+            {
+                var user = await _databaseService.ValidateUserAsync(Username.Trim(), Password);
+
+                if (user != null)
+                {
+                    // התחברות תקינה: שומרים את המשתמש ועוברים למסך הראשי
+                    AppSession.CurrentUser = user;
+                    Password = string.Empty;
+
+                    await ShowAlertAsync("ברוך הבא", $"שלום {user.Username}!", "אישור");
+                    await Shell.Current.GoToAsync("//SearchPage");
+                }
+                else
+                {
+                    ErrorMessage = "שם משתמש או סיסמה שגויים";
+                }
+            }
+            catch (Exception)
+            {
+                ErrorMessage = "אירעה שגיאה בגישה למסד הנתונים, נסה שוב";
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
     }
 }
