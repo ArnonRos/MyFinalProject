@@ -4,17 +4,20 @@ namespace Views
 {
     public partial class ResultsPage : ContentPage
     {
-        /// <summary>
-        /// בנאי ברירת מחדל שמאפשר ל-DataTemplate ב-AppShell ליצור את הדף
-        /// </summary>
-        public ResultsPage() : this(new ResultsViewModel())
-        {
-        }
+        private readonly ResultsViewModel _viewModel;
 
         public ResultsPage(ResultsViewModel viewModel)
         {
             InitializeComponent();
+            _viewModel = viewModel;
             BindingContext = viewModel;
+        }
+
+        // טוען את המגרשים מהמסד בכל פעם שהמסך מוצג
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            await _viewModel.LoadAsync();
         }
     }
 }

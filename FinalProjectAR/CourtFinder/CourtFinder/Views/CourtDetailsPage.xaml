@@ -29,6 +29,17 @@
                 <Label Text="{Binding Surface}" FontSize="14" />
                 <Label Text="{Binding PriceText}" FontSize="14" />
                 <Label Text="{Binding Hours}" FontSize="14" />
+                <Label Text="מחירים לפי אפליקציה" FontSize="16" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding Prices}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:CourtPrice">
+                            <HorizontalStackLayout Spacing="10" Padding="0,4">
+                                <Label Text="{Binding Source}" FontAttributes="Bold" />
+                                <Label Text="{Binding PriceText}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
                 <Button Text="הוסף למועדפים"
                         Command="{Binding AddToFavoritesCommand}"
                         FontAttributes="Bold"

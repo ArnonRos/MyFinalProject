@@ -24,8 +24,12 @@ namespace CourtFinder
             // רישום ה-ViewModels והדפים שמשתמשים בשירות
             builder.Services.AddTransient<LoginViewModel>();
             builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<ResultsViewModel>();
+            builder.Services.AddTransient<CourtDetailsViewModel>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
+            builder.Services.AddTransient<ResultsPage>();
+            builder.Services.AddTransient<CourtDetailsPage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

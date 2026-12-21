@@ -25,7 +25,9 @@
                 <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding Description}" FontSize="13" TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding CheapestText}" FontSize="14" FontAttributes="Bold" />
-                <CollectionView ItemsSource="{Binding Courts}">
+                <CollectionView ItemsSource="{Binding Courts}"
+                                SelectionMode="Single"
+                                SelectedItem="{Binding SelectedCourt, Mode=TwoWay}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="models:CourtPriceDisplay">
                             <Border StrokeShape="RoundRectangle 10" Padding="12" Margin="0,5"
@@ -35,10 +37,7 @@
                                     <Label Text="{Binding Details}" FontSize="13" />
                                     <Label Text="{Binding PriceText}" FontSize="14" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
                                     <Label Text="{Binding Source}" FontSize="12" TextColor="{StaticResource Gray500}" />
-                                <Button Text="לפרטי המגרש"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ResultsViewModel}}, Path=OpenDetailsCommand}"
-                                        CornerRadius="8"
-                                        HeightRequest="40" />
+                                    <Label Text="לחץ לפרטי המגרש" FontSize="12" TextColor="{StaticResource Primary}" />
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
