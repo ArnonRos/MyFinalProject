@@ -24,13 +24,26 @@
 
                 <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding Description}" FontSize="13" TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding RoleText}" FontSize="13" FontAttributes="Bold" />
                 <VerticalStackLayout Spacing="5">
                     <Label Text="שם משתמש" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <Entry Placeholder="שם משתמש..." HeightRequest="45" />
+                    <Entry Text="{Binding Username}" Placeholder="שם משתמש..." HeightRequest="45" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="5">
                     <Label Text="כתובת אימייל" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <Entry Placeholder="example@email.com" Keyboard="Email" HeightRequest="45" />
+                    <Entry Text="{Binding Email}" Placeholder="example@email.com" Keyboard="Email" HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="שם פרטי" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Text="{Binding FirstName}" Placeholder="שם פרטי..." HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="שם משפחה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Text="{Binding LastName}" Placeholder="שם משפחה..." HeightRequest="45" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="טלפון" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
+                    <Entry Text="{Binding Phone}" Placeholder="05..." Keyboard="Telephone" HeightRequest="45" />
                 </VerticalStackLayout>
                 <Button Text="שמור פרטים"
                         Command="{Binding SaveDetailsCommand}"
@@ -40,15 +53,15 @@
                 <Label Text="שינוי סיסמה" FontSize="16" FontAttributes="Bold" />
                 <VerticalStackLayout Spacing="5">
                     <Label Text="סיסמה נוכחית" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <Entry Placeholder="הזן סיסמה נוכחית..." IsPassword="True" HeightRequest="45" />
+                    <Entry Text="{Binding CurrentPassword}" Placeholder="הזן סיסמה נוכחית..." IsPassword="True" HeightRequest="45" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="5">
                     <Label Text="סיסמה חדשה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <Entry Placeholder="הזן סיסמה חדשה..." IsPassword="True" HeightRequest="45" />
+                    <Entry Text="{Binding NewPassword}" Placeholder="הזן סיסמה חדשה..." IsPassword="True" HeightRequest="45" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="5">
                     <Label Text="אימות סיסמה חדשה" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <Entry Placeholder="הזן שוב..." IsPassword="True" HeightRequest="45" />
+                    <Entry Text="{Binding ConfirmNewPassword}" Placeholder="הזן שוב..." IsPassword="True" HeightRequest="45" />
                 </VerticalStackLayout>
                 <Button Text="עדכן סיסמה"
                         Command="{Binding ChangePasswordCommand}"

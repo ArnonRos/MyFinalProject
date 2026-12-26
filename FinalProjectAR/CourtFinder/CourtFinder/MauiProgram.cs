@@ -26,10 +26,16 @@ namespace CourtFinder
             builder.Services.AddTransient<RegisterViewModel>();
             builder.Services.AddTransient<ResultsViewModel>();
             builder.Services.AddTransient<CourtDetailsViewModel>();
+            builder.Services.AddTransient<FavoritesViewModel>();
+            builder.Services.AddTransient<UpdateDetailsViewModel>();
+            builder.Services.AddTransient<AdminViewModel>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
             builder.Services.AddTransient<ResultsPage>();
             builder.Services.AddTransient<CourtDetailsPage>();
+            builder.Services.AddTransient<FavoritesPage>();
+            builder.Services.AddTransient<UpdateDetailsPage>();
+            builder.Services.AddTransient<AdminPage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

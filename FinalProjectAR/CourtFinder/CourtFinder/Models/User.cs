@@ -29,6 +29,9 @@ namespace Models
         [NotNull]
         public string Role { get; set; } = "Customer";
 
+        // משתמש שהמנהל חסם לא יכול להתחבר
+        public bool IsBlocked { get; set; }
+
         [Ignore]
         public string FullName => $"{FirstName} {LastName}".Trim();
     }

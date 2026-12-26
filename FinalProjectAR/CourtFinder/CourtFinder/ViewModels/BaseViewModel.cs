@@ -71,4 +71,15 @@ public abstract class BaseViewModel : INotifyPropertyChanged
             await Shell.Current.DisplayAlertAsync(title, message, cancel);
         }
     }
+
+    // שאלה עם שני כפתורים. מחזירה true אם המשתמש אישר
+    protected static async Task<bool> ShowConfirmAsync(string title, string message, string accept, string cancel)
+    {
+        if (Shell.Current != null)
+        {
+            return await Shell.Current.DisplayAlertAsync(title, message, accept, cancel);
+        }
+
+        return false;
+    }
 }

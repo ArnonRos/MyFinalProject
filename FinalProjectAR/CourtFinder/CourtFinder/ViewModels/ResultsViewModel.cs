@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Models;
 using Services;
 
@@ -7,19 +8,10 @@ namespace ViewModels
     {
         private readonly IDatabaseService _databaseService;
 
-        private List<CourtPriceDisplay> _courts = new();
         private string _cheapestText = string.Empty;
         private CourtPriceDisplay? _selectedCourt;
 
-        public List<CourtPriceDisplay> Courts
-        {
-            get => _courts;
-            set
-            {
-                _courts = value;
-                OnPropertyChanged();
-            }
-        }
+        public ObservableCollection<CourtPriceDisplay> Courts { get; } = new();
 
         public string CheapestText
         {
@@ -67,7 +59,13 @@ namespace ViewModels
         {
             try
             {
-                Courts = await _databaseService.GetCourtPriceDisplaysAsync();
+                var courts = await _databaseService.GetCourtPriceDisplaysAsync();
+
+                Courts.Clear();
+                foreach (var court in courts)
+                {
+                    Courts.Add(court);
+                }
 
                 var cheapest = Courts.MinBy(c => c.Price);
                 CheapestText = cheapest == null

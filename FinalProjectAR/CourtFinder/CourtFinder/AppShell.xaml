@@ -8,14 +8,14 @@
        FlowDirection="RightToLeft">
 
     <!-- מסך הפתיחה: בלי תפריט צד -->
-    <FlyoutItem Title="ברוכים הבאים" Icon="dotnet_bot.png">
+    <FlyoutItem Title="ברוכים הבאים" Icon="dotnet_bot.png" FlyoutItemIsVisible="False">
         <ShellContent Title="ברוכים הבאים"
                       ContentTemplate="{DataTemplate local:WelcomePage}"
                       Route="WelcomePage"
                       Shell.FlyoutBehavior="Disabled" />
     </FlyoutItem>
 
-    <!-- פריטי התפריט -->
+    <!-- פריטי התפריט. לפריטים שתלויים בהרשאה יש שם כדי להסתיר אותם בקוד -->
     <FlyoutItem Title="חיפוש מגרש" Route="SearchPage" Icon="dotnet_bot.png">
         <ShellContent ContentTemplate="{DataTemplate local:SearchPage}" />
     </FlyoutItem>
@@ -24,15 +24,15 @@
         <ShellContent ContentTemplate="{DataTemplate local:ResultsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="המועדפים שלי" Route="FavoritesPage" Icon="dotnet_bot.png">
+    <FlyoutItem x:Name="favoritesItem" Title="המועדפים שלי" Route="FavoritesPage" Icon="dotnet_bot.png">
         <ShellContent ContentTemplate="{DataTemplate local:FavoritesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="עדכון פרטים" Route="UpdateDetailsPage" Icon="dotnet_bot.png">
+    <FlyoutItem x:Name="detailsItem" Title="עדכון פרטים" Route="UpdateDetailsPage" Icon="dotnet_bot.png">
         <ShellContent ContentTemplate="{DataTemplate local:UpdateDetailsPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="ניהול" Route="AdminPage" Icon="dotnet_bot.png">
+    <FlyoutItem x:Name="adminItem" Title="ניהול" Route="AdminPage" Icon="dotnet_bot.png">
         <ShellContent ContentTemplate="{DataTemplate local:AdminPage}" />
     </FlyoutItem>
 
@@ -44,7 +44,7 @@
         <ShellContent ContentTemplate="{DataTemplate local:ContactPage}" />
     </FlyoutItem>
 
-    <!-- התנתקות: מחזירה למסך הפתיחה -->
-    <MenuItem Text="התנתק מהחשבון" Clicked="OnLogoutMenuItemClicked" />
+    <!-- התנתקות (לאורח: התחברות או הרשמה). מחזיר למסך הפתיחה -->
+    <MenuItem x:Name="logoutItem" Text="התנתק מהחשבון" Clicked="OnLogoutMenuItemClicked" />
 
 </Shell>

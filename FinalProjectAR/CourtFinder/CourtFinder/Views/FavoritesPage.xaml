@@ -24,7 +24,7 @@
 
                 <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                 <Label Text="{Binding Description}" FontSize="13" TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
-                <CollectionView ItemsSource="{Binding Courts}">
+                <CollectionView ItemsSource="{Binding Courts}" EmptyView="עדיין לא שמרת מגרשים">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="models:CourtPriceDisplay">
                             <Border StrokeShape="RoundRectangle 10" Padding="12" Margin="0,5"

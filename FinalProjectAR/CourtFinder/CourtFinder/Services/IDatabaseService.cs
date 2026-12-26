@@ -13,8 +13,18 @@ public interface IDatabaseService
     // משתמשים
     Task<User?> GetUserAsync(string username);
     Task<bool> RegisterUserAsync(User user);
-    Task<User?> ValidateUserAsync(string username, string password);
+    Task<AuthResult> ValidateUserAsync(string username, string password);
     Task<bool> DoesUserExistAsync(string username);
+
+    // הפרטים של המשתמש המחובר
+    Task<bool> UpdateUserDetailsAsync(User user);
+    Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+
+    // ניהול משתמשים (למנהל בלבד)
+    Task<List<User>> GetAllUsersAsync();
+    Task<int> SetUserBlockedAsync(User user, bool isBlocked);
+    Task<int> SetUserRoleAsync(User user, string role);
+    Task<int> DeleteUserAsync(User user);
 
     // מגרשים
     Task<List<Court>> GetCourtsAsync();

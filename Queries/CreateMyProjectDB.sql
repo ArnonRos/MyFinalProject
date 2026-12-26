@@ -6,6 +6,7 @@
 
 -- טבלת משתמשים (User.cs)
 -- Role: 'Admin' למנהל, 'Customer' למשתמש רשום. אורח לא נשמר בטבלה.
+-- IsBlocked: 1 אם המנהל חסם את המשתמש, אחרת 0
 CREATE TABLE Users (
     Id           INTEGER PRIMARY KEY,
     Username     TEXT NOT NULL UNIQUE,
@@ -14,7 +15,8 @@ CREATE TABLE Users (
     FirstName    TEXT,
     LastName     TEXT,
     Phone        TEXT,
-    Role         TEXT NOT NULL DEFAULT 'Customer'
+    Role         TEXT NOT NULL DEFAULT 'Customer',
+    IsBlocked    INTEGER DEFAULT 0
 );
 
 -- טבלת מגרשים (Court.cs)

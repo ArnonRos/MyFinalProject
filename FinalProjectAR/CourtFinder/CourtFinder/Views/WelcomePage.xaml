@@ -38,6 +38,11 @@
                         HeightRequest="48"
                         BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
                         BorderColor="{StaticResource Primary}" BorderWidth="1" />
+                <Button Text="המשך כאורח"
+                        Command="{Binding ContinueAsGuestCommand}"
+                        CornerRadius="8"
+                        HeightRequest="48"
+                        BackgroundColor="Transparent" TextColor="{StaticResource Primary}" />
             </VerticalStackLayout>
         </Border>
     </ScrollView>

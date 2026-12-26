@@ -83,25 +83,52 @@ public class SQLiteDatabaseService : IDatabaseService
         }
     }
 
+    #region הרשאות
+
+    // זורק שגיאה אם המשתמש המחובר אינו מנהל
+    private static void CheckAdmin()
+    {
+        if (!AppSession.IsAdmin)
+            throw new UnauthorizedAccessException("הפעולה מותרת למנהל בלבד");
+    }
+
+    // זורק שגיאה אם אורח או משתמש אחר מנסים לגשת לנתונים של המשתמש
+    private static void CheckCurrentUser(int userId)
+    {
+        if (AppSession.CurrentUser == null || AppSession.CurrentUser.Id != userId)
+            throw new UnauthorizedAccessException("אין הרשאה לבצע את הפעולה");
+    }
+
+    #endregion
+
     #region משתמשים
 
     public async Task<User?> GetUserAsync(string username)
     {
+        CheckAdmin();
         await InitializeAsync();
         return await _connection!.Table<User>()
                                  .Where(u => u.Username.ToLower() == username.ToLower())
                                  .FirstOrDefaultAsync();
     }
 
-    public async Task<User?> ValidateUserAsync(string username, string password)
+    public async Task<AuthResult> ValidateUserAsync(string username, string password)
     {
         await InitializeAsync();
 
         // מחפש שורה שבה גם שם המשתמש וגם הסיסמה תואמים
-        return await _connection!.Table<User>()
-                                 .Where(u => u.Username.ToLower() == username.ToLower()
-                                          && u.Password == password)
-                                 .FirstOrDefaultAsync();
+        var user = await _connection!.Table<User>()
+                                     .Where(u => u.Username.ToLower() == username.ToLower()
+                                              && u.Password == password)
+                                     .FirstOrDefaultAsync();
+
+        if (user == null)
+            return new AuthResult { ErrorMessage = "שם משתמש או סיסמה שגויים" };
+
+        if (user.IsBlocked)
+            return new AuthResult { ErrorMessage = "החשבון חסום, יש לפנות למנהל המערכת" };
+
+        return new AuthResult { IsSuccess = true, AuthenticatedUser = user };
     }
 
     public async Task<bool> DoesUserExistAsync(string username)
@@ -123,8 +150,103 @@ public class SQLiteDatabaseService : IDatabaseService
         if (exists)
             return false;
 
+        // בהרשמה תמיד נוצר משתמש רגיל, אי אפשר להירשם כמנהל
+        user.Role = "Customer";
+        user.IsBlocked = false;
+
         int result = await _connection!.InsertAsync(user);
         return result > 0;
+    }
+
+    public async Task<bool> UpdateUserDetailsAsync(User user)
+    {
+        CheckCurrentUser(user.Id);
+        await InitializeAsync();
+
+        // בודקים שאף משתמש אחר לא משתמש כבר בשם החדש
+        string username = user.Username.ToLower();
+        var sameName = await _connection!.Table<User>()
+                                         .Where(u => u.Username.ToLower() == username)
+                                         .FirstOrDefaultAsync();
+        if (sameName != null && sameName.Id != user.Id)
+            return false;
+
+        var savedUser = await _connection.FindAsync<User>(user.Id);
+        if (savedUser == null)
+            return false;
+
+        // מעדכנים רק פרטים אישיים. התפקיד, החסימה והסיסמה נשארים כמו שהיו
+        savedUser.Username = user.Username;
+        savedUser.Email = user.Email;
+        savedUser.FirstName = user.FirstName;
+        savedUser.LastName = user.LastName;
+        savedUser.Phone = user.Phone;
+
+        return await _connection.UpdateAsync(savedUser) > 0;
+    }
+
+    public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+    {
+        CheckCurrentUser(userId);
+        await InitializeAsync();
+
+        var savedUser = await _connection!.FindAsync<User>(userId);
+        if (savedUser == null || savedUser.Password != currentPassword)
+            return false;
+
+        savedUser.Password = newPassword;
+        return await _connection.UpdateAsync(savedUser) > 0;
+    }
+
+    #endregion
+
+    #region ניהול משתמשים
+
+    public async Task<List<User>> GetAllUsersAsync()
+    {
+        CheckAdmin();
+        await InitializeAsync();
+        return await _connection!.Table<User>().OrderBy(u => u.Username).ToListAsync();
+    }
+
+    public async Task<int> SetUserBlockedAsync(User user, bool isBlocked)
+    {
+        CheckAdmin();
+        await InitializeAsync();
+
+        // מנהל לא יכול לחסום את עצמו
+        if (user.Id == AppSession.CurrentUser!.Id)
+            return 0;
+
+        user.IsBlocked = isBlocked;
+        return await _connection!.UpdateAsync(user);
+    }
+
+    public async Task<int> SetUserRoleAsync(User user, string role)
+    {
+        CheckAdmin();
+        await InitializeAsync();
+
+        // מנהל לא יכול להסיר לעצמו את ההרשאה, וכך תמיד נשאר לפחות מנהל אחד
+        if (user.Id == AppSession.CurrentUser!.Id)
+            return 0;
+
+        user.Role = role;
+        return await _connection!.UpdateAsync(user);
+    }
+
+    public async Task<int> DeleteUserAsync(User user)
+    {
+        CheckAdmin();
+        await InitializeAsync();
+
+        if (user.Id == AppSession.CurrentUser!.Id)
+            return 0;
+
+        // קודם מוחקים את המועדפים של המשתמש
+        await _connection!.Table<Favorite>().Where(f => f.UserId == user.Id).DeleteAsync();
+
+        return await _connection.DeleteAsync(user);
     }
 
     #endregion
@@ -147,6 +269,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> SaveCourtAsync(Court court)
     {
+        CheckAdmin();
         await InitializeAsync();
         if (court.Id != 0)
             return await _connection!.UpdateAsync(court);
@@ -156,6 +279,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> DeleteCourtAsync(Court court)
     {
+        CheckAdmin();
         await InitializeAsync();
 
         // קודם מוחקים את המחירים והמועדפים של המגרש, ואז את המגרש עצמו
@@ -180,6 +304,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> SavePriceAsync(CourtPrice price)
     {
+        CheckAdmin();
         await InitializeAsync();
         if (price.Id != 0)
             return await _connection!.UpdateAsync(price);
@@ -189,6 +314,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> DeletePriceAsync(CourtPrice price)
     {
+        CheckAdmin();
         await InitializeAsync();
         return await _connection!.DeleteAsync(price);
     }
@@ -253,6 +379,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<List<Court>> GetFavoriteCourtsAsync(int userId)
     {
+        CheckCurrentUser(userId);
         await InitializeAsync();
         return await _connection!.QueryAsync<Court>(
             "SELECT c.* FROM Courts c JOIN Favorites f ON f.CourtId = c.Id WHERE f.UserId = ?", userId);
@@ -260,6 +387,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> AddFavoriteAsync(int userId, int courtId)
     {
+        CheckCurrentUser(userId);
         await InitializeAsync();
 
         int exists = await _connection!.Table<Favorite>()
@@ -273,6 +401,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<int> RemoveFavoriteAsync(int userId, int courtId)
     {
+        CheckCurrentUser(userId);
         await InitializeAsync();
         return await _connection!.Table<Favorite>()
                                  .Where(f => f.UserId == userId && f.CourtId == courtId)
@@ -285,6 +414,7 @@ public class SQLiteDatabaseService : IDatabaseService
 
     public async Task<AdminStats> GetAdminStatsAsync()
     {
+        CheckAdmin();
         await InitializeAsync();
 
         int users = await _connection!.Table<User>().CountAsync();

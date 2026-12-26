@@ -86,11 +86,12 @@ namespace ViewModels
 
             try
             {
-                var user = await _databaseService.ValidateUserAsync(Username.Trim(), Password);
+                var result = await _databaseService.ValidateUserAsync(Username.Trim(), Password);
 
-                if (user != null)
+                if (result.IsSuccess)
                 {
                     // התחברות תקינה: שומרים את המשתמש ועוברים למסך הראשי
+                    var user = result.AuthenticatedUser!;
                     AppSession.CurrentUser = user;
                     Password = string.Empty;
 
@@ -99,7 +100,8 @@ namespace ViewModels
                 }
                 else
                 {
-                    ErrorMessage = "שם משתמש או סיסמה שגויים";
+                    // שם או סיסמה שגויים, או משתמש חסום
+                    ErrorMessage = result.ErrorMessage;
                 }
             }
             catch (Exception)

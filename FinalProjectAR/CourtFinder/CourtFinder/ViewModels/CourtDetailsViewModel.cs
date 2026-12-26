@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Models;
 using Services;
@@ -14,7 +15,8 @@ namespace ViewModels
         private string _surface = string.Empty;
         private string _priceText = string.Empty;
         private string _hours = string.Empty;
-        private List<CourtPrice> _prices = new();
+        private int _courtId;
+        private bool _isFavorite;
 
         public string Name
         {
@@ -46,13 +48,14 @@ namespace ViewModels
             set { _hours = value; OnPropertyChanged(); }
         }
 
-        public List<CourtPrice> Prices
-        {
-            get => _prices;
-            set { _prices = value; OnPropertyChanged(); }
-        }
+        public ObservableCollection<CourtPrice> Prices { get; } = new();
 
-        public ICommand AddToFavoritesCommand { get; }
+        public bool IsLoggedIn => AppSession.IsLoggedIn;
+        public bool IsGuest => AppSession.IsGuest;
+
+        public string FavoriteButtonText => _isFavorite ? "הסר מהמועדפים" : "הוסף למועדפים";
+
+        public ICommand ToggleFavoriteCommand { get; }
         public ICommand OpenBookingSiteCommand { get; }
 
         public CourtDetailsViewModel(IDatabaseService databaseService)
@@ -62,7 +65,7 @@ namespace ViewModels
             Title = "פרטי מגרש";
             Description = "מציג את כל המידע על מגרש אחד: כתובת, סוג משטח, מחירים ושעות פעילות.";
 
-            AddToFavoritesCommand = new Command(async () => await ShowAlertAsync("הודעה", "המגרש יתווסף למועדפים בשלב הבא של הפרויקט", "אישור"));
+            ToggleFavoriteCommand = new Command(async () => await ToggleFavoriteAsync());
             OpenBookingSiteCommand = new Command(async () => await ShowAlertAsync("הודעה", "כאן יהיה מעבר לאתר ההזמנה בשלב הבא של הפרויקט", "אישור"));
         }
 
@@ -91,16 +94,71 @@ namespace ViewModels
                 Surface = $"סוג משטח: {court.SurfaceType}";
                 Hours = $"שעות פעילות: {court.OpeningHours}";
 
-                Prices = await _databaseService.GetPricesByCourtAsync(courtId);
+                var prices = await _databaseService.GetPricesByCourtAsync(courtId);
 
-                var cheapest = Prices.MinBy(p => p.PricePerHour);
+                Prices.Clear();
+                foreach (var price in prices)
+                {
+                    Prices.Add(price);
+                }
+
+                var cheapest = prices.MinBy(p => p.PricePerHour);
                 PriceText = cheapest == null
                     ? "אין מחירים זמינים"
                     : $"המחיר הנמוך ביותר: {cheapest.PriceText} ({cheapest.Source})";
+
+                _courtId = courtId;
+                await RefreshFavoriteAsync();
             }
             catch (Exception)
             {
                 Name = "אירעה שגיאה בטעינת המגרש";
+            }
+        }
+
+        // בודק אם המגרש כבר במועדפים של המשתמש ומעדכן את הכפתור
+        public async Task RefreshFavoriteAsync()
+        {
+            OnPropertyChanged(nameof(IsLoggedIn));
+            OnPropertyChanged(nameof(IsGuest));
+
+            var user = AppSession.CurrentUser;
+            _isFavorite = false;
+
+            if (user != null && _courtId != 0)
+            {
+                try
+                {
+                    var favorites = await _databaseService.GetFavoriteCourtsAsync(user.Id);
+                    _isFavorite = favorites.Any(c => c.Id == _courtId);
+                }
+                catch (Exception)
+                {
+                    // אם הבדיקה נכשלה, הכפתור נשאר על "הוסף למועדפים"
+                }
+            }
+
+            OnPropertyChanged(nameof(FavoriteButtonText));
+        }
+
+        private async Task ToggleFavoriteAsync()
+        {
+            var user = AppSession.CurrentUser;
+            if (user == null || _courtId == 0)
+                return;
+
+            try
+            {
+                if (_isFavorite)
+                    await _databaseService.RemoveFavoriteAsync(user.Id, _courtId);
+                else
+                    await _databaseService.AddFavoriteAsync(user.Id, _courtId);
+
+                await RefreshFavoriteAsync();
+            }
+            catch (Exception)
+            {
+                await ShowAlertAsync("שגיאה", "לא ניתן לעדכן את המועדפים", "אישור");
             }
         }
     }

@@ -40,8 +40,13 @@
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
-                <Button Text="הוסף למועדפים"
-                        Command="{Binding AddToFavoritesCommand}"
+                <!-- המועדפים פתוחים רק למשתמש מחובר. לאורח מוצגת הודעה במקום הכפתור -->
+                <Label Text="כדי לשמור מגרש במועדפים צריך להתחבר" FontSize="13"
+                       TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding IsGuest}" />
+                <Button Text="{Binding FavoriteButtonText}"
+                        Command="{Binding ToggleFavoriteCommand}"
+                        IsVisible="{Binding IsLoggedIn}"
                         FontAttributes="Bold"
                         CornerRadius="8"
                         HeightRequest="48"

@@ -4,17 +4,20 @@ namespace Views
 {
     public partial class UpdateDetailsPage : ContentPage
     {
-        /// <summary>
-        /// בנאי ברירת מחדל שמאפשר ל-DataTemplate ב-AppShell ליצור את הדף
-        /// </summary>
-        public UpdateDetailsPage() : this(new UpdateDetailsViewModel())
-        {
-        }
+        private readonly UpdateDetailsViewModel _viewModel;
 
         public UpdateDetailsPage(UpdateDetailsViewModel viewModel)
         {
             InitializeComponent();
+            _viewModel = viewModel;
             BindingContext = viewModel;
+        }
+
+        // ממלא את השדות בפרטים של המשתמש המחובר בכל פעם שהמסך מוצג
+        protected override void OnAppearing()
+        {
+            base.OnAppearing();
+            _viewModel.Load();
         }
     }
 }
